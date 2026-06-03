@@ -1,0 +1,103 @@
+# ============================================
+# 数据源属性配置
+# ============================================
+spring:
+  datasource:
+    # 数据库驱动类（MySQL 8.x）
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 数据库连接URL：包含字符编码、时区、SSL等配置
+    url: jdbc:mysql://localhost:3306/business?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&characterEncoding=utf-8
+    # 数据库用户名
+    username: root
+    # 数据库密码
+    password: 123456
+    # 使用Druid数据源（阿里巴巴开源的高性能数据库连接池）
+    type: com.alibaba.druid.pool.DruidDataSource
+    # ============================================
+    # Druid连接池配置
+    # ============================================
+    druid:
+      initial-size: 2              # 初始连接数（最小开销，应用启动时创建的连接数）
+      min-idle: 2                  # 最小空闲连接数（连接池中保持的最小空闲连接）
+      max-active: 10               # 最大活跃连接数（开发环境小连接池，生产环境建议20-50）
+      max-wait: 30000              # 获取连接最大等待时间（毫秒，开发环境可等待久一点方便调试）
+      time-between-eviction-runs-millis: 60000  # 检测间隔（每60秒检测一次需要关闭的空闲连接）
+      min-evictable-idle-time-millis: 300000    # 最小空闲时间（连接在池中最小生存时间5分钟）
+      validation-query: SELECT 1   # 验证查询（用于检测连接是否有效）
+      test-while-idle: true        # 空闲时检测（申请连接时检测，如果空闲时间大于timeBetweenEvictionRunsMillis，执行validationQuery）
+      test-on-borrow: false        # 借出时不检测（性能考虑，建议关闭）
+      test-on-return: false        # 归还时不检测（性能考虑，建议关闭）
+      # ============================================
+      # Druid连接池监控页配置（StatViewServlet）
+      # ============================================
+      stat-view-servlet:
+        enabled: true              # 启用Druid监控页面
+        url-pattern: /druid/*      # 监控页面访问路径（访问地址：http://localhost:8080/druid/）
+        login-username: admin      # 监控页面登录用户名
+        login-password: 123456     # 监控页面登录密码（建议生产环境修改为强密码）
+      # ============================================
+      # Druid连接池监控页应用过滤配置（WebStatFilter）
+      # ============================================
+      web-stat-filter:
+        enabled: true              # 启用Web统计过滤器（收集Web应用的JDBC监控信息）
+        url-pattern: /*            # 拦截所有请求进行统计
+        exclusions: "*.js,*.gif,*.jpg,*.png,*.css,*.ico,/druid/*"  # 排除静态资源和监控页面本身
+
+# ============================================
+# Spring Boot 文件上传配置
+# ============================================
+  servlet:
+    multipart:
+      enabled: true                # 启用文件上传支持
+      max-file-size: 10MB          # 单个文件最大大小（必须与 file.upload.max-file-size 保持一致）
+      max-request-size: 50MB       # 整个请求最大大小（必须与 file.upload.max-total-size 保持一致）
+      file-size-threshold: 0       # 文件写入磁盘的阈值（0表示直接写入磁盘）
+
+# ============================================
+# 服务器配置
+# ============================================
+server:
+  port: 8080                       # 服务端口（应用启动后访问地址：http://localhost:8080）
+
+# ============================================
+# 文件上传配置（自定义配置项）
+# ============================================
+file:
+  upload:
+    allowed-types:                 # 允许的文件类型（白名单，增强安全性）
+      - jpg
+      - jpeg
+      - png
+      - gif
+      - pdf
+      - doc
+      - docx
+      - xls
+      - xlsx
+    max-file-size: 10              # 单个文件最大大小（MB，防止大文件上传占用过多资源）
+    max-total-size: 50             # 总文件大小（MB，限制单次请求的总上传大小）
+    save-path: ./uploads/          # 文件保存路径（相对路径，实际保存在项目根目录的uploads文件夹）
+
+# ============================================
+# MyBatis属性配置（持久层框架）
+# ============================================
+mybatis:
+  # Mapper XML文件位置（指定SQL映射文件的位置）
+  mapper-locations: classpath:mapper/*.xml
+  # 实体类别名包路径（简化XML中的类名引用，如Employee代替com.ldxy.domain.Employee）
+  type-aliases-package: com.ldxy.domain
+  # MyBatis全局配置
+  configuration:
+    # SQL日志输出（在控制台打印执行的SQL语句和参数，便于调试）
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# ============================================
+# 应用自定义配置（业务相关配置）
+# ============================================
+app:
+  business:
+    name: BusinessApp              # 应用名称
+  version: 1.0                     # 应用版本号
+  users:                           # 示例用户列表（可用于测试或初始化）
+    - zhangsan
+    - lisi

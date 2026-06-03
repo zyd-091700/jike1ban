@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ldxy.dao.EmployeeDao">
+
+    <!-- 查询员工列表(关联部门表) -->
+    <select id="selectEmployee" resultType="com.ldxy.vo.EmployeeVo">
+        SELECT e.*, d.name AS departmentName
+        FROM employee e
+        LEFT JOIN department d ON e.department_id = d.id
+        <where>
+            <if test="id != null and id != ''">
+                AND e.id = #{id}
+            </if>
+            <if test="ename != null and ename != ''">
+                AND e.ename LIKE CONCAT('%', #{ename}, '%')
+            </if>
+            <if test="sex != null and sex != ''">
+                AND e.sex = #{sex}
+            </if>
+            <!-- 如果数据库中有 pid 列,取消下面注释 -->
+            <!--
+            <if test="pid != null">
+                AND e.pid = #{pid}
+            </if>
+            -->
+        </where>
+        ORDER BY e.id
+    </select>
+
+    <!-- 插入员工 -->
+    <insert id="insertEmployee" parameterType="com.ldxy.vo.EmployeeVo">
+        INSERT INTO employee (id, ename, age, sex, phone, email, birthday, photo, salary, onduty)
+        VALUES (#{id}, #{ename}, #{age}, #{sex}, #{phone}, #{email}, #{birthday}, #{photo}, #{salary}, #{onduty})
+    </insert>
+
+    <!-- 删除员工 -->
+    <delete id="deleteEmployeeById">
+        DELETE FROM employee WHERE id = #{id}
+    </delete>
+
+    <!-- 更新员工 -->
+    <update id="updateEmployee" parameterType="com.ldxy.domain.Employee">
+        UPDATE employee
+        <set>
+            <if test="ename != null and ename != ''">
+                ename = #{ename},
+            </if>
+            <if test="age != 0">
+                age = #{age},
+            </if>
+            <if test="sex != null and sex != ''">
+                sex = #{sex},
+            </if>
+            <if test="phone != null and phone != ''">
+                phone = #{phone},
+            </if>
+            <if test="email != null and email != ''">
+                email = #{email},
+            </if>
+            <if test="birthday != null and birthday != ''">
+                birthday = #{birthday},
+            </if>
+            <if test="photo != null and photo != ''">
+                photo = #{photo},
+            </if>
+            <if test="salary != 0">
+                salary = #{salary},
+            </if>
+            <if test="onduty != 0">
+                onduty = #{onduty}
+            </if>
+            <!-- 如果数据库中有 pid 列,取消下面注释 -->
+            <!--
+            <if test="pid != null">
+                , pid = #{pid}
+            </if>
+            -->
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 批量插入员工 -->
+    <insert id="batchInsertEmployees" parameterType="java.util.List">
+        INSERT INTO employee (id, ename, age, sex, phone, email, birthday, photo, salary, onduty)
+        VALUES
+        <foreach collection="list" item="emp" separator=",">
+            (#{emp.id}, #{emp.ename}, #{emp.age}, #{emp.sex}, #{emp.phone}, #{emp.email}, 
+             #{emp.birthday}, #{emp.photo}, #{emp.salary}, #{emp.onduty})
+        </foreach>
+    </insert>
+
+    <!-- 根据部门名称查询员工 -->
+    <select id="selectEmployeesByDeptName" resultType="com.ldxy.vo.EmployeeVo">
+        SELECT e.*, d.name AS departmentName
+        FROM employee e
+        INNER JOIN department d ON e.department_id = d.id
+        WHERE d.name = #{deptName}
+        ORDER BY e.id
+    </select>
+
+</mapper>
